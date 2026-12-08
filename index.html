@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .top button:hover{color:var(--ink)}
 .top .cur{color:var(--ink);font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.tile{position:relative;aspect-ratio:1/1;border:0;border-radius:22px 22px 22px 6px;background:var(--c);color:#fff;text-align:left;padding:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.tile{position:relative;aspect-ratio:1/1;border:0;border-radius:22px 22px 22px 6px;background:var(--acc);color:var(--on);text-align:left;padding:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 .tile b{position:absolute;right:-6px;top:-22px;font:700 130px/1 Unbounded,sans-serif;opacity:.28}
 .tile span{font:600 18px/1.2 Onest,sans-serif;position:relative}
 .tile:hover{transform:translateY(-3px)}
@@ -66,9 +66,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{margin-top:20px;font-size:13px;color:var(--mut)}
 .bar0{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .themes{display:flex;gap:6px}
-.thp{position:absolute;right:0;top:100%;margin-top:8px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 4px}
+.thp{position:absolute;right:0;top:100%;margin-top:8px;z-index:20;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px 4px}
 .thp h3{font:600 13px Onest,sans-serif;margin:4px 0 8px;color:var(--mut)}
-.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:12px}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:12px}
+.thg button{white-space:normal;line-height:1.2;font-size:12.5px}
 .thg button{justify-content:flex-start;text-align:left}
 .themes button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surf);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px}
 .themes button.on{border-color:var(--acc);background:var(--soft)}
@@ -281,8 +282,10 @@ var ALL=TC.concat(TB,TW);
 var VK=["bg","surf","ink","mut","line","acc","on","ok","soft"],thOpen=false;
 function sw(t,v){return '<button data-th="'+t[0]+'" class="'+(t[0]===v?"on":"")+'"><i style="background:linear-gradient(135deg,'+t[2]+' 50%,'+t[3]+' 50%)"></i>'+t[1]+"</button>"}
 function drawTh(v,cur){
+  var oldP=$("#th .thp"),keep=oldP?oldP.scrollTop:0;
   var g=function(h,a){return "<h3>"+h+'</h3><div class="thg">'+a.map(function(t){return sw(t,v)}).join("")+"</div>"};
   $("#th").innerHTML='<button id="thb" aria-expanded="'+thOpen+'"><i style="background:linear-gradient(135deg,'+cur[2]+' 50%,'+cur[3]+' 50%)"></i>Темы: '+cur[1]+"</button>"+(thOpen?'<div class="thp">'+g("Цветные",TC)+g("С чёрным",TB)+g("Светлые",TW)+"</div>":"");
+  var newP=$("#th .thp");if(newP&&keep)newP.scrollTop=keep;
 }
 function theme(v){
   var r=document.documentElement,cur=null;
@@ -294,6 +297,7 @@ function theme(v){
   if(cur[4]){VK.forEach(function(k){r.style.setProperty("--"+k,cur[4][k])});r.style.colorScheme=cur[4].dark?"dark":"light"}else r.style.colorScheme="";
   try{localStorage.setItem("doska-ui",v)}catch(e){}
   drawTh(v,cur);
+  try{if(TG){var bgc=getComputedStyle(r).getPropertyValue("--bg").trim();if(bgc){TG.setHeaderColor&&TG.setHeaderColor(bgc);TG.setBackgroundColor&&TG.setBackgroundColor(bgc)}}}catch(e){}
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&thOpen){thOpen=false;theme(S.ui)}});
 S.run=false;S.admin=false;S.ph=false;
@@ -335,7 +339,7 @@ a("cs2","Прочее","Тип","data-f-type");
  a("appstore","iCloud","Объём",AS);a("appstore","Apple TV","Тип подписки",AS)})();
 var API="https://ezmduvodqosyslpdaudq.supabase.co/functions/v1/api",TG=window.Telegram&&Telegram.WebApp;
 if(TG){try{TG.ready();TG.expand()}catch(e){}}
-function api(a,b){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:a,initData:TG&&TG.initData||""},b||{}))}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:"network"}})}
+function api(a,b,n){n=n||0;return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:a,initData:TG&&TG.initData||""},b||{}))}).then(function(r){return r.json()}).catch(function(){if(n<3)return new Promise(function(ok){setTimeout(ok,1200*(n+1))}).then(function(){return api(a,b,n+1)});return{ok:false,error:"network"}})}
 function say(t){if(TG&&TG.showAlert)TG.showAlert(t);else alert(t)}
 var ERRM={auth:"Открой приложение через бота в Telegram",network:"Нет связи с сервером",bad_url:"Для этого раздела нет ссылки FunPay",limit:"Максимум 10 поисков. Удали лишние",server:"Ошибка сервера, попробуй позже"};
 var YNT={yes:"Да",no:"Нет",both:"Оба значения"};
@@ -367,7 +371,7 @@ function startSearch(){if(S.busy)return;var f=S.f,url=(URLS[S.game]||{})[S.cat],
  S.busy=true;api("save",{p:p}).then(function(r){S.busy=false;if(r.ok){S.curId=r.id;drawAct();loadMine()}else say(ERRM[r.error]||("Ошибка: "+r.error))})}
 function stopSearch(){if(!S.curId)return;var id=S.curId;api("toggle",{id:id,on:false}).then(function(r){if(r.ok){S.curId=null;drawAct();loadMine()}else say(ERRM[r.error]||"Ошибка")})}
 function adminView(){S.game=S.cat=null;crumbs();app.innerHTML='<h1>Админ-панель</h1><div id="admbox" class="empty">Загрузка…</div>';api("admin").then(function(r){var b=$("#admbox");if(b)b.innerHTML=r.ok?"Пользователей: "+r.users+"<br>Активных поисков: "+r.active+"<br><br>Остальные функции добавим позже.":"Нет доступа"})}
-function tgInit(){api("me").then(function(r){if(r.ok){S.admin=!!r.admin;drawPv();loadMine()}else{app.innerHTML='<h1>Открой через бота</h1><div class="empty">'+esc(ERRM[r.error]||"Ошибка")+'</div>'}})}
+function tgInit(){api("me").then(function(r){if(r.ok){S.admin=!!r.admin;drawPv();loadMine()}else if(r.error==="network"){var m=$("#mine");if(m)m.innerHTML='<div class="empty">Не удалось подключиться к серверу<br><br><button class="mb" onclick="tgInit()">Повторить</button></div>'}else{app.innerHTML='<h1>Открой через бота</h1><div class="empty">'+esc(ERRM[r.error]||"Ошибка")+'</div>'}})}
 var u0="";try{u0=localStorage.getItem("doska-ui")||""}catch(e){}
 theme(u0);
 home();tgInit();
