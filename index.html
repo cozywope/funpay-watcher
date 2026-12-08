@@ -21,12 +21,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .top button{background:none;border:0;padding:4px 2px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
 .top button:hover{color:var(--ink)}
 .top .cur{color:var(--ink);font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:520px}
-.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2/1}
-.tile{position:relative;aspect-ratio:1/1;border-radius:22px 22px 22px 6px;background:var(--surf);border:2px solid var(--line);color:var(--ink);text-align:left;padding:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.tile b{position:absolute;right:-6px;top:-22px;font:700 130px/1 Unbounded,sans-serif;color:var(--acc);opacity:.35}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tile{position:relative;aspect-ratio:1/1;border:0;border-radius:22px 22px 22px 6px;background:var(--c);color:#fff;text-align:left;padding:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.tile b{position:absolute;right:-6px;top:-22px;font:700 130px/1 Unbounded,sans-serif;opacity:.28}
 .tile span{font:600 18px/1.2 Onest,sans-serif;position:relative}
-.tile:hover{transform:translateY(-3px);border-color:var(--acc);background:var(--soft)}
+.tile:hover{transform:translateY(-3px)}
 .tile{transition:transform .15s}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .cat{background:var(--surf);border:1.5px solid var(--line);border-radius:14px;padding:18px 16px;text-align:left;font-weight:600;font-size:17px}
@@ -103,7 +102,7 @@ body.ph .thp{width:100%}
 <p class="note"></p>
 </main>
 <script>
-var G=[{id:"fortnite",n:"Fortnite",c:"#4a3bff",cur:"V-Bucks"},{id:"cs2",n:"CS2",c:"#d9780f",cur:"Предметы"},{id:"minecraft",n:"Minecraft",c:"#3e8e2f",cur:"Minecoins"}];
+var G=[{id:"fortnite",n:"Fortnite",c:"#4a3bff",cur:"V-Bucks"},{id:"cs2",n:"CS2",c:"#d9780f",cur:"Предметы"},{id:"minecraft",n:"Minecraft",c:"#3e8e2f",cur:"Minecoins"},{id:"appstore",n:"App Store",c:"#0a84ff",cur:"Подарочные карты"}];
 var PL={fortnite:["(PC) Battle Royale","(PC) Save the World","(PS) Battle Royale","(PS) Save the World","(Xbox) Battle Royale","(Xbox) Save the World"]};
 var PLD=["PC","PlayStation","Xbox","Mobile"];
 var SELL=["NeoShop","AlexGames","ProfiMarket","SkinHub","Kotya77","FastDrop","Mirage","TopSeller"];
@@ -151,6 +150,13 @@ var CSSC={"Аккаунты":[GG("Инвентарь","Инвентарь пус
 var CFG={minecraft:{cats:["Аккаунты","Ключи","Minecoins","Валюта","Донат","Предметы","Плащи","Коды","Услуги","Game Pass","Конфиги","Гайды","Ресурс-паки","Twitch Drops","Онлайн активации","Прочее"],sc:MCSC}};
 CFG.fortnite={cats:["Аккаунты","В-баксы","Донат","PvE","Услуги","Буст","Twitch Drops","Прочее"],sc:FNSC};
 CFG.cs2={cats:["Аккаунты","Prime","FACEIT Premium","Арсенал","Скины","Кейсы","Буст","Обучение","Прочее"],sc:CSSC};
+var ASSC={"Аккаунты":["type","online","deliv","price"],
+"Подарочные карты":[GG("Валюта","USD|EUR|TRY|RUB|PLN|INR|CAD|BRL|KZT|Другая"),"online","deliv","price"],
+"Apple Music":[GG("Тип подписки","Individual|Family|Student"),"online","price"],
+"iCloud":[GG("Объём","50 GB|200 GB|2 TB|6 TB|12 TB"),"online","price"],
+"Apple TV":[GG("Тип подписки","Личная|Семейная"),"online","price"],
+"Смена региона":["online","price"]};
+CFG.appstore={cats:["Аккаунты","Подарочные карты","Apple Music","iCloud","Apple TV","Смена региона"],sc:ASSC};
 function schema(){var c=CFG[S.game];if(c&&c.sc[S.cat])return c.sc[S.cat];return S.cat==="Аккаунты"?["platform","type","skins","online","deliv","price"]:["type","online","deliv","price"]}
 function cats(){var g=gm();if(CFG[g.id])return CFG[g.id].cats;var c=["Аккаунты",g.cur,"Донат"];if(g.id==="fortnite")c.push("PvE");c.push("Услуги","Буст","Прочее");return c}
 function rng(seed){var a=seed;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -275,10 +281,8 @@ var ALL=TC.concat(TB,TW);
 var VK=["bg","surf","ink","mut","line","acc","on","ok","soft"],thOpen=false;
 function sw(t,v){return '<button data-th="'+t[0]+'" class="'+(t[0]===v?"on":"")+'"><i style="background:linear-gradient(135deg,'+t[2]+' 50%,'+t[3]+' 50%)"></i>'+t[1]+"</button>"}
 function drawTh(v,cur){
-  var _p=document.querySelector(".thp"),_st=_p?_p.scrollTop:0;
   var g=function(h,a){return "<h3>"+h+'</h3><div class="thg">'+a.map(function(t){return sw(t,v)}).join("")+"</div>"};
   $("#th").innerHTML='<button id="thb" aria-expanded="'+thOpen+'"><i style="background:linear-gradient(135deg,'+cur[2]+' 50%,'+cur[3]+' 50%)"></i>Темы: '+cur[1]+"</button>"+(thOpen?'<div class="thp">'+g("Цветные",TC)+g("С чёрным",TB)+g("Светлые",TW)+"</div>":"");
-  var _n=document.querySelector(".thp");if(_n)_n.scrollTop=_st;
 }
 function theme(v){
   var r=document.documentElement,cur=null;
@@ -303,7 +307,8 @@ function drawAct(){var a=$("#act");if(!a)return;a.innerHTML=S.run?'<span class="
 drawPv();
 var URLS={fortnite:{"Аккаунты":248,"В-баксы":928,"Донат":1208,"PvE":364,"Услуги":249,"Буст":1691,"Twitch Drops":3262,"Прочее":1098},
 minecraft:{"Аккаунты":221,"Ключи":1015,"Minecoins":1016,"Валюта":1596,"Донат":1753,"Предметы":222,"Плащи":3479,"Коды":4720,"Услуги":223,"Game Pass":1544,"Конфиги":1754,"Гайды":2054,"Ресурс-паки":2539,"Twitch Drops":3377,"Онлайн активации":3964,"Прочее":1099},
-cs2:{"Аккаунты":1350,"Prime":1907,"FACEIT Premium":2301,"Арсенал":2832,"Скины":1906,"Кейсы":3601,"Буст":1836,"Обучение":1908,"Прочее":1351}};
+cs2:{"Аккаунты":1350,"Prime":1907,"FACEIT Premium":2301,"Арсенал":2832,"Скины":1906,"Кейсы":3601,"Буст":1836,"Обучение":1908,"Прочее":1351},
+appstore:{"Аккаунты":4202,"Подарочные карты":1316,"Apple Music":4809,"iCloud":4810,"Apple TV":4811,"Смена региона":4203}};
 Object.keys(URLS).forEach(function(g){Object.keys(URLS[g]).forEach(function(c){URLS[g][c]="https://funpay.com/lots/"+URLS[g][c]+"/"})});
 var ATTR={};(function(){function a(g,c,t,x){ATTR[g+"|"+c+"|"+t]=x.split(",")}
 var OB="data-f-obtaining,data-f-obtaining2";
@@ -324,13 +329,13 @@ a("cs2","Арсенал","Способ получения","data-f-method");
 a("cs2","Скины","Тип","data-f-type");a("cs2","Скины","Раритетность","data-f-rare");a("cs2","Скины","Качество","data-f-quality");
 a("cs2","Буст","Тип","data-f-type");a("cs2","Буст","Тип буста","data-f-type2");a("cs2","Буст","Способ","data-f-method");
 a("cs2","Буст","Диапазон Competitive","data-f-competitive");a("cs2","Буст","Диапазон Premier","data-f-premier");
-a("cs2","Прочее","Тип","data-f-type")})();
-var API="https://ezmduvodqosyslpdaudq.supabase.co/functions/v1/smart-service",TG=window.Telegram&&Telegram.WebApp;
+a("cs2","Прочее","Тип","data-f-type");
+ var AS="data-f-type,data-f-type2,data-f-currency,data-f-quantity,data-f-method";
+ a("appstore","Подарочные карты","Валюта",AS);a("appstore","Apple Music","Тип подписки",AS);
+ a("appstore","iCloud","Объём",AS);a("appstore","Apple TV","Тип подписки",AS)})();
+var API="https://ezmduvodqosyslpdaudq.supabase.co/functions/v1/api",TG=window.Telegram&&Telegram.WebApp;
 if(TG){try{TG.ready();TG.expand()}catch(e){}}
-function api(a,b,n){n=n||0;var body=JSON.stringify(Object.assign({action:a,initData:TG&&TG.initData||""},b||{}));
-  return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:body}).then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return{ok:false,error:"http_"+r.status}}})}).catch(function(e){
-    if(n<2)return new Promise(function(ok){setTimeout(ok,900)}).then(function(){return api(a,b,n+1)});
-    return{ok:false,error:"network",detail:String(e&&e.message||e)}})}
+function api(a,b){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:a,initData:TG&&TG.initData||""},b||{}))}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:"network"}})}
 function say(t){if(TG&&TG.showAlert)TG.showAlert(t);else alert(t)}
 var ERRM={auth:"Открой приложение через бота в Telegram",network:"Нет связи с сервером",bad_url:"Для этого раздела нет ссылки FunPay",limit:"Максимум 10 поисков. Удали лишние",server:"Ошибка сервера, попробуй позже"};
 var YNT={yes:"Да",no:"Нет",both:"Оба значения"};
@@ -359,10 +364,10 @@ function startSearch(){if(S.busy)return;var f=S.f,url=(URLS[S.game]||{})[S.cat],
   else if(k==="method"&&f.method!=="Все"){desc.push(f.method);var m=ak("Способ получения");if(m)ex.push([m,f.method])}
   else if(k.indexOf("g_")===0&&f[k]!=="Все"){desc.push(f[k]);var g=ak(o.t);if(g)ex.push([g,f[k]])}});
  var p={game:gm().n,category:S.cat,section_url:url,platform:pl,deal_type:f.type,skins_min:f.sMin,skins_max:f.sMax,price_min:f.pMin,price_max:f.pMax,online:f.online,deliv:f.deliv,extra:ex,name:gm().n+" · "+S.cat+(desc.length?" · "+desc.slice(0,3).join(", "):"")};
- S.busy=true;api("save",{p:p}).then(function(r){S.busy=false;if(r.ok){S.curId=r.id;drawAct();loadMine()}else say((ERRM[r.error]||("Ошибка: "+r.error))+(r.detail?" ("+r.detail+")":""))})}
+ S.busy=true;api("save",{p:p}).then(function(r){S.busy=false;if(r.ok){S.curId=r.id;drawAct();loadMine()}else say(ERRM[r.error]||("Ошибка: "+r.error))})}
 function stopSearch(){if(!S.curId)return;var id=S.curId;api("toggle",{id:id,on:false}).then(function(r){if(r.ok){S.curId=null;drawAct();loadMine()}else say(ERRM[r.error]||"Ошибка")})}
 function adminView(){S.game=S.cat=null;crumbs();app.innerHTML='<h1>Админ-панель</h1><div id="admbox" class="empty">Загрузка…</div>';api("admin").then(function(r){var b=$("#admbox");if(b)b.innerHTML=r.ok?"Пользователей: "+r.users+"<br>Активных поисков: "+r.active+"<br><br>Остальные функции добавим позже.":"Нет доступа"})}
-function tgInit(n){n=n||0;api("me").then(function(r){if(r.ok){S.admin=!!r.admin;drawPv();loadMine()}else if(n<3){setTimeout(function(){tgInit(n+1)},1500*(n+1))}})}
+function tgInit(){api("me").then(function(r){if(r.ok){S.admin=!!r.admin;drawPv();loadMine()}else{app.innerHTML='<h1>Открой через бота</h1><div class="empty">'+esc(ERRM[r.error]||"Ошибка")+'</div>'}})}
 var u0="";try{u0=localStorage.getItem("doska-ui")||""}catch(e){}
 theme(u0);
 home();tgInit();
